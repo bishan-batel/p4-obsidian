@@ -1,0 +1,9 @@
+{
+	"id": "p4",
+	"name": "Perforce Integration",
+	"version": "1.0.0",
+	"minAppVersion": "0.15.0",
+	"description": "Not very good p4 integration",
+	"author": "Kishan S Patel",
+	"isDesktopOnly": true
+}

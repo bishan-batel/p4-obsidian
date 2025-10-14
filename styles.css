@@ -1,0 +1,137 @@
+/*
+
+This CSS file will be included with your plugin, and
+available in the app when your plugin is enabled.
+
+If your plugin does not need CSS, delete this file.
+
+*/
+
+
+.p4-readonly {
+	/*
+	.view-header>.view-actions {
+		button.view-action>svg.lucide-edit-3 {
+			display: none;
+		}
+	}
+*/
+
+	span.p4-checked-out-by-label {
+		font-style: italic;
+		font-size: 0.75rem;
+		color: var(--color-orange);
+		text-align: center;
+	}
+}
+
+.p4-readonly>.view-content>.markdown-reading-view::before {
+	content: "READ ONLY";
+	position: sticky;
+	top: 0;
+	left: 0;
+	right: 0;
+	display: block;
+	width: 100%;
+	height: 20px;
+	background-color: var(--divider-color);
+	color: white;
+	font-style: italic;
+	font-size: 12px;
+	font-weight: bold;
+	text-align: center;
+	line-height: 20px;
+	z-index: 99999;
+}
+
+.p4-file {
+	/* text-decoration: underline red !important;*/
+
+	&>.p4-icon {
+		margin-left: 0.5rem;
+
+
+		>svg {
+			--icon-size: 1rem;
+			color: var(--icon-color);
+		}
+	}
+
+	&.p4-unadded>.nav-file-title-content {
+		border: 1px solid var(--color-purple);
+	}
+
+
+	&.p4-checked-out>.p4-icon>svg {
+		--icon-color: var(--color-orange);
+	}
+
+	&.p4-self-checked-out>.p4-icon>svg {
+		--icon-color: var(--color-green) !important;
+	}
+
+	&.p4-unadded>.p4-icon>svg {
+		--icon-color: var(--color-purple);
+	}
+
+	/* background: red; */
+
+	/*
+	&::after {
+		content: " [R]";
+		color: var(--color-red);
+		position: relative;
+		top: 0;
+		left: 0;
+		right: 0;
+		width: 100%;
+		height: 20px;
+		background-color: var(--divider-color);
+		color: white;
+		font-style: italic;
+		font-size: 0.5rem;
+		font-weight: bold;
+		text-align: center;
+		line-height: 20px;
+		z-index: 99999;
+	}
+	*/
+}
+
+.p4-status-bar {
+
+	&>.p4-username {
+		font-style: italic;
+		color: var(--color-accent);
+	}
+
+	&>.p4-progress-container {
+		margin-left: 0.5rem;
+		width: 8rem;
+	}
+
+	&>span.p4-checked-out-by {
+		font-style: italic;
+		color: var(--color-orange);
+		margin-left: 0.5rem;
+	}
+}
+
+.p4-activate-windows {
+	position: fixed;
+	z-index: 99999;
+	text-align: left;
+	right: 4rem;
+	bottom: 2rem;
+	font-size: 1.5rem;
+	color: white;
+	opacity: 60%;
+	font-family: "Segoe UI", monospace;
+
+
+	&>.p4-go-to-settings {
+		text-align: left;
+		display: block;
+		font-size: 0.95rem;
+	}
+}
