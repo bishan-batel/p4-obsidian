@@ -1,10 +1,8 @@
 import { App, FileSystemAdapter, Notice } from "obsidian";
-import P4Plugin from "./main";
+import P4Plugin, { P4_PORT } from "./main";
 import { PerforceCache } from "./PerforceCache";
 import * as process from 'process'
 import * as childProcess from "child_process"
-
-export const P4_PORT = "ssl:perforce3.digipen.edu:1666";
 
 export class P4Client {
 	plugin: P4Plugin
@@ -78,7 +76,22 @@ export class P4Client {
 				return;
 			}
 
-			const env = { "P4CLIENT": this.plugin.settings.clientName, "P4USER": this.plugin.settings.digipenUsername, "P4PORT": P4_PORT, ...process.env, };
+			const env = {
+				"P4CLIENT": this.plugin.settings.clientName,
+				"P4USER": this.plugin.settings.digipenUsername,
+				"P4PORT": this.plugin.settings.port,
+				...process.env,
+			};
+
+			if (this.plugin.settings.digipenUsername) {
+				args = ["-u", this.plugin.settings.digipenUsername, ...args];
+			}
+
+			if (this.plugin.settings.clientName) {
+				args = ["-c", this.plugin.settings.clientName, ...args];
+			}
+
+			args = ["-p", P4_PORT, ...args];
 
 			args = ["-ztag", "-Mj", ...args];
 
@@ -111,6 +124,7 @@ export class P4Client {
 					resolve(stdoutData.trimEnd().split("\n").map(x => JSON.parse(x)))
 				} catch (err) {
 					console.error("Failed to run p4 command: ", args, ": ", err);
+					console.error(stdoutData);
 					resolve([])
 				}
 			})

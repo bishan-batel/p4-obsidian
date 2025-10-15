@@ -2,11 +2,13 @@ import { App, EditableFileView, Editor, FileSystemAdapter, MarkdownPreviewView, 
 
 import * as fs from "fs"
 import { p4CacheUpdateEvent, PerforceCache } from './PerforceCache';
-import { FileIconManager } from './FileIconManager';
+import { FileIconManager, Icons } from './FileIconManager';
 import { P4Client } from './P4Client';
 import { ReadonlyEnforcer } from './ReadonlyEnforcer';
 
 // Remember to rename these classes and interfaces!
+
+export const P4_PORT = "ssl:perforce3.digipen.edu:1666";
 
 interface P4Settings {
 	port: string,
@@ -17,7 +19,7 @@ interface P4Settings {
 }
 
 const DEFAULT_SETTINGS: Partial<P4Settings> = {
-	port: "ssl:perforce3.digipen.edu",
+	port: P4_PORT,
 	p4Command: "p4",
 	experimental: false
 }
@@ -161,7 +163,6 @@ export default class P4Plugin extends Plugin {
 
 		this.addRibbonIcon("refresh-ccw", "Refresh perforce", async () => await this.cache.rebuildDatabase());
 
-
 		this.registerEvent(this.app.workspace.on('file-menu', (menu, file) => {
 			if (file instanceof TFolder) {
 				return;
@@ -172,19 +173,19 @@ export default class P4Plugin extends Plugin {
 
 				if (state.isUnadded) {
 					item.setTitle("P4: Add file")
-						.setIcon("plus")
+						.setIcon(Icons.MARK_FOR_ADD)
 						.onClick(async () => {
 							await this.client.submit(file.path);
 						});
 				} else if (!state.openedFor) {
 					item.setTitle("P4: Check Out")
-						.setIcon("check")
+						.setIcon(Icons.CHECK_OUT)
 						.onClick(async () => {
 							await this.client.checkOut(file.path);
 						});
 				} else {
 					item.setTitle("P4: Submit" + (state.isUnadded ? " and Add" : ""))
-						.setIcon("send")
+						.setIcon(Icons.SUBMIT)
 						.setDisabled(state.openedFor != undefined && state.openedFor?.user != this.settings.digipenUsername && !state.isUnadded)
 						.onClick(async () => {
 							await this.client.submit(file.path);
@@ -268,24 +269,36 @@ class P4SettingsTab extends PluginSettingTab {
 		containerEl.empty();
 
 		new Setting(containerEl)
-			.setName('Digipen Username (IMPORTANT)')
-			.setDesc('user.name@digipen.edu but without the "@digipen.edu"')
-			.addText(text => text
-				.setPlaceholder("user.name")
-				.setValue(this.plugin.settings.digipenUsername)
-				.setDisabled(!this.plugin.settings.experimental)
-				.onChange(async text => {
-					this.plugin.settings.digipenUsername = text;
-					await this.plugin.saveSettings();
-				})
-			)
-
-		new Setting(containerEl)
 			.setName("Experimental Mode")
 			.addToggle(text => text
 				.setValue(this.plugin.settings.experimental)
 				.onChange(async toggle => {
 					this.plugin.settings.experimental = toggle;
+					await this.plugin.saveSettings();
+					new Notice("Restart obsidian to see changes!", 0);
+				})
+			)
+
+		// new Setting(containerEl)
+		// 	.setName('Perforce Port')
+		// 	.addText(text => text
+		// 		.setPlaceholder(P4_PORT)
+		// 		.setDisabled(true)
+		// 		.setValue(this.plugin.settings.port)
+		// 		.onChange(async port => {
+		// 			this.plugin.settings.port = port;
+		// 			await this.plugin.saveSettings();
+		// 		})
+		// 	)
+
+		new Setting(containerEl)
+			.setName('Digipen Username (IMPORTANT)')
+			.setDesc('user.name@digipen.edu but without the "@digipen.edu"')
+			.addText(text => text
+				.setPlaceholder("user.name")
+				.setValue(this.plugin.settings.digipenUsername)
+				.onChange(async username => {
+					this.plugin.settings.digipenUsername = username;
 					await this.plugin.saveSettings();
 				})
 			)
@@ -295,7 +308,6 @@ class P4SettingsTab extends PluginSettingTab {
 			.addText(text => text
 				.setPlaceholder("p4")
 				.setValue(this.plugin.settings.p4Command)
-				.setDisabled(!this.plugin.settings.experimental)
 				.onChange(async text => {
 					this.plugin.settings.p4Command = text;
 					await this.plugin.saveSettings();
@@ -306,7 +318,6 @@ class P4SettingsTab extends PluginSettingTab {
 			.setName("Client Name (don't edit unless you know what you are doing)")
 			.addText(text => text
 				.setValue(this.plugin.settings.clientName)
-				.setDisabled(!this.plugin.settings.experimental)
 				.onChange(async text => {
 					this.plugin.settings.clientName = text;
 					await this.plugin.saveSettings();

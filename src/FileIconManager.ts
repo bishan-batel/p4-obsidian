@@ -3,6 +3,16 @@ import P4Plugin from "./main"
 import { MutationTracker } from "./MutationTracker"
 
 
+export const Icons = Object.freeze({
+	UNADDED: "file-plus-2",
+	OPEN_BY_SELF: "pencil",
+	OPEN_BY_OTHER: "user-round-pen",
+	UNOPENED: "lock",
+	MARK_FOR_ADD: "plus",
+	CHECK_OUT: "check",
+	SUBMIT: "send"
+});
+
 export class FileIconManager {
 	private readonly plugin: P4Plugin
 	private readonly app: App
@@ -50,19 +60,19 @@ export class FileIconManager {
 					}
 
 					if (state.isUnadded) {
-						setIcon(div, "file-plus-2");
+						setIcon(div, Icons.UNADDED);
 						return;
 					}
 
 					if (!state.openedFor) {
-						setIcon(div, "lock");
+						setIcon(div, Icons.UNOPENED);
 						return;
 					}
 
 					if (state.openedFor.user === this.plugin.settings.digipenUsername) {
-						setIcon(div, "pencil")
+						setIcon(div, Icons.OPEN_BY_SELF)
 					} else {
-						setIcon(div, "user-round-pen")
+						setIcon(div, Icons.OPEN_BY_OTHER)
 					}
 				})
 				// const state = await this.plugin.cache.getFileState(vaultPath);

@@ -3,6 +3,7 @@ import P4Plugin from "./main"
 import { MutationTracker } from "./MutationTracker"
 // import * as fs from "fs/promises"
 import * as fsSync from "fs"
+import { Icons } from "./FileIconManager";
 
 
 const TOGGLE_PREVIEW_COMMAND_ID = "markdown:toggle-preview";
@@ -87,11 +88,74 @@ export class ReadonlyEnforcer {
 
 		const path = fileAdapter.getFullPath(view.file.path);
 
-		console.log(`Checking for ${path}`);
-
 		const editButtonEl = view.containerEl.find(".view-header > .view-actions button.view-action>svg.lucide-edit-3")?.parentElement as HTMLButtonElement;
 		const headerTitleEl = view.containerEl.find("div .view-header-title") as HTMLDivElement;
 		const inlineTitleEl = view.containerEl.find(".mod-header>div.inline-title") as HTMLDivElement;
+
+
+		const viewActions = editButtonEl?.parentElement as HTMLDivElement;
+
+		if (viewActions && this.plugin.settings.experimental) {
+			this.plugin.cache.getFileState(view.file.path).then(state => {
+				const path = view.file?.path;
+				if (!path) return;
+
+				view.containerEl.findAll(".p4-view-action").forEach(el => el.remove())
+
+				const viewAction = viewActions.createEl("button", { cls: ["p4-view-action", "view-action", "clickable-icon"] });
+
+				const checkOut = () => {
+					setIcon(viewAction, Icons.CHECK_OUT);
+					viewAction.addClass("p4-check-out");
+					viewActions.title = "[P4] Check out this file";
+					viewAction.onclick = () => {
+						viewAction.disabled = true;
+						this.plugin.client.checkOut(path).finally(() => viewAction.disabled = false);
+					}
+				}
+
+				const submit = () => {
+					setIcon(viewAction, Icons.SUBMIT);
+					viewAction.addClass("p4-submit");
+					viewActions.title = "[P4] Submit this file";
+					viewAction.onclick = () => {
+						viewAction.disabled = true;
+						this.plugin.client.submit(path).finally(() => viewAction.disabled = false);
+					}
+				}
+
+				const add = () => {
+					setIcon(viewAction, Icons.MARK_FOR_ADD);
+					viewAction.addClass("p4-add");
+					viewActions.title = "[P4] Add this file (will also submit it)";
+					viewAction.onclick = () => {
+						viewAction.disabled = true;
+						this.plugin.client.submit(path).finally(() => viewAction.disabled = false);;
+					}
+				}
+
+				if (state.isUnadded) {
+					add();
+					return;
+				}
+
+				if (!state.openedFor) {
+					checkOut();
+					return;
+				}
+
+				if (state.openedFor.user === this.plugin.settings.digipenUsername) {
+					submit();
+					return;
+				} else {
+					setIcon(viewActions, Icons.OPEN_BY_OTHER)
+					viewAction.addClass("p4-opened-by-other");
+					viewActions.title = `This file is checked out by ${state.openedFor.user}`;
+					viewAction.disabled = true;
+					return;
+				}
+			});
+		}
 
 		try {
 			fsSync.accessSync(path, fsSync.constants.W_OK);

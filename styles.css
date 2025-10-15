@@ -8,6 +8,31 @@ If your plugin does not need CSS, delete this file.
 */
 
 
+
+button.p4-view-action  {
+
+	&>svg {
+		color: var(--icon-color);
+	}
+
+	&.p4-check-out > svg {
+		--icon-color: var(--color-green);
+	}
+
+	&.p4-submit > svg {
+		--icon-color: var(--color-blue);
+	}
+
+	&.p4-add > svg {
+		--icon-color: var(--color-purple);
+	}
+
+	&.p4-opened-by-other > svg {
+		--icon-color: var(--color-orange);
+	}
+}
+
+
 .p4-readonly {
 	/*
 	.view-header>.view-actions {
